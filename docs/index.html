@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AzSimple: Azərbaycanca mətn sadələşdirmə</title>
+<meta name="description" content="Mürəkkəb qanun və bank mətnlərini üç oxucu səviyyəsinə sadələşdirən lokal model. Demo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AzSimple: Azərbaycanca mətn sadələşdirmə">
+<meta property="og:description" content="Mürəkkəb qanun və bank mətnlərini üç oxucu səviyyəsinə sadələşdirən lokal model. Demo.">
+<meta property="og:url" content="https://yunis-allahverdi.github.io/AzSimple-demo/">
+<meta property="og:image" content="https://yunis-allahverdi.github.io/AzSimple-demo/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#17212b;--mute:#566573;--line:#d5dde4;--acc:#0b6e72;--accbg:#e3f2f2;--ok:#1b6b3a;--okbg:#e4f4e9;--bad:#a3271f;--badbg:#fbe9e7;--warn:#6b4e00;--warnbg:#fff4d1;--num:#d8ecec}
+@media (prefers-color-scheme:dark){:root{--bg:#11171c;--card:#1a2229;--ink:#e7edf2;--mute:#9fb0bd;--line:#33414c;--acc:#62c5c8;--accbg:#17383b;--ok:#86d6a1;--okbg:#17351f;--bad:#ff9d93;--badbg:#43201c;--warn:#f2d27a;--warnbg:#3a3013;--num:#1f474a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+h2{font-size:17px;margin:0}
+p{margin:0}
+.lead{color:var(--mute);max-width:70ch}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;margin:16px 0 20px;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:5px;border:0;padding:0;margin:0;min-width:0}
+.field>span,legend{font-size:14px;color:var(--mute);padding:0}
+legend{margin-bottom:5px}
+.grow{flex:1 1 320px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg label{position:relative;padding:9px 16px;min-height:42px;cursor:pointer}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0}
+.seg label:has(:checked){background:var(--acc);color:var(--bg);font-weight:600}
+.seg label:has(:focus-visible),select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.main{border:2px solid var(--acc)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.text mark{background:var(--num);color:inherit;border-radius:3px;padding:0 3px}
+.text mark.lost{background:var(--badbg);color:var(--bad);font-weight:600;text-decoration:line-through}
+.stats{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.stats b{color:var(--ink)}
+.res{font-size:14px;border-radius:6px;padding:7px 10px}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.bad{background:var(--badbg);color:var(--bad)}
+.cmp{margin-top:16px}
+.cmphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cmphead select{width:auto}
+footer{margin-top:26px;color:var(--mute);font-size:14px;display:grid;gap:6px}
+a{color:var(--acc)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.seg label{flex:1;text-align:center;padding:9px 8px}.lv{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>AzSimple: Azərbaycanca mətn sadələşdirmə</h1>
+<p class="lead">Mürəkkəb qanun və ya bank mətnini seç, oxucu səviyyəsini dəyiş və modelin cavabını orijinalla müqayisə et.</p>
+<p class="note">Burada 8 seçilmiş mətn üçün modelin saxlanmış cavabları göstərilir, model canlı işləmir. Model hələ sınaq mərhələsindədir və bəzən mənanı dəyişir. Hüquqi və ya maliyyə qərarı üçün istifadə etmə.</p>
+
+<div class="controls">
+  <label class="field grow"><span>Mətn</span><select id="item"></select></label>
+  <fieldset class="field lv"><legend>Oxucu səviyyəsi</legend>
+    <div class="seg">
+      <label><input type="radio" name="lv" value="usaq">Uşaq</label>
+      <label><input type="radio" name="lv" value="yeniyetme" checked>Yeniyetmə</label>
+      <label><input type="radio" name="lv" value="umumi">Ümumi</label>
+    </div>
+  </fieldset>
+</div>
+
+<div class="grid">
+  <section class="card"><h2>Orijinal mətn</h2><div class="text" id="src"></div><div class="stats" id="srcStats"></div></section>
+  <section class="card main" aria-live="polite"><h2>AzSimple</h2><div class="text" id="out"></div><div class="res" id="outRes"></div><div class="res bad" id="outNote" hidden></div><div class="stats" id="outStats"></div></section>
+</div>
+
+<section class="card cmp">
+  <div class="cmphead"><label for="model"><b>Başqa modellə müqayisə et:</b></label>
+    <select id="model"><option value="gpt">GPT-6.2 Sol (High)</option><option value="gemini">Gemini Neon (High)</option><option value="deepseek">DeepSeek-chat</option><option value="zeroshot">Qwen2.5-3B, bizim təlimdən əvvəl</option></select></div>
+  <div class="text" id="cmp"></div><div class="res" id="cmpRes"></div><div class="stats" id="cmpStats"></div>
+</section>
+
+<footer>
+  <p>Avtomatik yoxlama altı şeyə baxır: rəqəmlər, vacib sözlər ("yalnız", "istisna"), əlavə edilmiş məhdudlaşdırıcı sözlər, cümlə uzunluğu, formatlama qalığı və sitatın kimə aid olduğu. Mənanın düzgünlüyünü yoxlamır. AzSimple cavablarındakı ciddi məna səhvləri ayrıca qeyd olunub, kiçik itkilər qeyd olunmaya bilər.</p>
+  <p id="origin"></p>
+  <p><a href="https://github.com/Yunis-Allahverdi/AzSimple-demo">Layihə və nəticələr GitHub-da</a></p>
+</footer>
+</main>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id), LIM={usaq:12,yeniyetme:18,umumi:25}, DOM={qanun:"Qanun",bank:"Bank"};
+const DATA=window.DEMO, sel=$("item");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const az=n=>String(n).replace(".",",");
+for(const d of ["bank","qanun"]){
+  const g=document.createElement("optgroup"); g.label=DOM[d]+" mətnləri";
+  DATA.filter(x=>x.domain===d).forEach(x=>{
+    const o=document.createElement("option"); o.value=x.id;
+    o.textContent=x.title; g.append(o)});
+  sel.append(g)}
+function paint(text,nums,lost){
+  // rəqəmləri işarələyir; çıxışda itən rəqəm orijinalda qırmızı görünür
+  return esc(text).replace(/\d+(?:[.,]\d+)*/g,n=>nums.includes(n)?`<mark${lost.includes(n)?' class="lost" title="Bu rəqəm cavabda yoxdur"':''}>${n}</mark>`:n)}
+const stats=s=>`Orta cümlə: <b>${az(s[0])} söz</b> · Uzun sözlər (4+ heca): <b>${az(s[1])}%</b>`;
+function result(el,o,lv){
+  const [n,w,a,l,f,q]=o.checks, p=[];
+  if(n.length)p.push("itən rəqəm: "+n.join(", "));
+  if(w.length)p.push("itən vacib söz: "+w.join(", "));
+  if(a.length)p.push("əlavə edilmiş söz: "+a.join(", "));
+  if(l)p.push(`${LIM[lv]} sözdən uzun cümlə: ${l}`);
+  if(f)p.push("formatlama qalığı");
+  if(q)p.push("sitatın kimə aid olduğu itib");
+  el.className="res "+(p.length?"bad":"ok");
+  el.textContent=p.length?"Qaydalara uyğun deyil: "+p.join("; "):"Altı avtomatik yoxlamadan keçib (məna yoxlanmır)"}
+function show(){
+  const x=DATA.find(i=>i.id===sel.value), lv=document.querySelector("[name=lv]:checked").value;
+  const o=x.out.azsimple[lv], c=x.out[$("model").value][lv];
+  $("src").innerHTML=paint(x.text,x.numbers,o.checks[0]); $("srcStats").innerHTML=stats(x.stats);
+  $("out").innerHTML=paint(o.text,x.numbers,[]); $("outStats").innerHTML=stats(o.stats); result($("outRes"),o,lv);
+  const nt=x.notes[lv]; $("outNote").hidden=!nt; $("outNote").textContent=nt?"Ciddi məna səhvi: "+nt:"";
+  $("cmp").innerHTML=paint(c.text,x.numbers,[]); $("cmpStats").innerHTML=stats(c.stats); result($("cmpRes"),c,lv);
+  const m=x.source.match(/https?:\S+/), name=x.source.split(" | ")[0];
+  $("origin").innerHTML="Mətnin mənbəyi: "+(m?`<a href="${esc(m[0])}">${esc(name)}</a>`:esc(name==="qanun.txt"?"Əmək Məcəlləsi, maddə 15":name))}
+sel.value="qanun_8bb96d0e62";
+sel.onchange=$("model").onchange=show; document.querySelectorAll("[name=lv]").forEach(r=>r.onchange=show); show();
+</script>
+</body>
+</html>
